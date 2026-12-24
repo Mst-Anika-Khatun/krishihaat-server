@@ -13,7 +13,7 @@ function getGeminiModel(systemInstruction: string) {
   }
   const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
   return genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+    model: "gemini-3.8-flash",
     systemInstruction,
   });
 }
