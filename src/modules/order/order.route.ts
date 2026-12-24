@@ -18,3 +18,9 @@ orderRouter.get(
   verifyUser,
   orderController.getOrderByTranId
 );
+orderRouter.post(
+  "/:id/review",
+  verifyToken,
+  verifyUser,
+  orderController.submitReview
+);

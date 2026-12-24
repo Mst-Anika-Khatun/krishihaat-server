@@ -563,6 +563,18 @@ async function seed() {
         operatorEmail: o.batch.operatorEmail,
         cropName: o.batch.cropName,
       });
+
+      if (o.status === "delivered") {
+        order.rating = 5;
+        order.review =
+          "Pure raw Sundarbans honey with incredible floral aroma. Packed safely in glass jars and delivered right on time!";
+        order.reviewedAt = new Date();
+        await order.save();
+        await Batch.updateMany(
+          { operatorEmail: o.batch.operatorEmail },
+          { $set: { ratingAvg: 5, ratingCount: 1 } }
+        );
+      }
     }
   }
 

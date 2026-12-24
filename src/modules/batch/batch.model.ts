@@ -20,6 +20,8 @@ export interface IBatch extends Document {
   operatorName: string;
   operatorEmail: string;
   farmName: string;
+  ratingAvg: number;
+  ratingCount: number;
   createdAt: Date;
 }
 
@@ -46,6 +48,8 @@ const batchSchema = new Schema<IBatch>(
     operatorName: { type: String, required: true, trim: true },
     operatorEmail: { type: String, required: true, lowercase: true, trim: true },
     farmName: { type: String, required: true, trim: true },
+    ratingAvg: { type: Number, default: 0, min: 0, max: 5 },
+    ratingCount: { type: Number, default: 0, min: 0 },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },

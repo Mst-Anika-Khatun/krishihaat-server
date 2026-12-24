@@ -73,11 +73,20 @@ export const batchService = {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       throw new AppError("Batch not found", 404);
     }
-    const batch = await Batch.findById(id).lean();
+    const batch = await Batch.findById(id).lean<IBatch>();
     if (!batch) {
       throw new AppError("Batch not found", 404);
     }
-    return batch;
+    const reviews = await Order.find({
+      operatorEmail: batch.operatorEmail,
+      rating: { $gte: 1, $lte: 5 },
+    })
+      .select("buyerName cropName rating review reviewedAt")
+      .sort({ reviewedAt: -1 })
+      .limit(8)
+      .lean();
+
+    return { ...batch, reviews };
   },
 
   async listOperatorBatches(operatorEmail: string) {

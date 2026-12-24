@@ -158,4 +158,63 @@ export const orderService = {
       totalSpent: stats?.totalSpent || 0,
     };
   },
+
+  async submitOrderReview(
+    buyerEmail: string,
+    orderId: string,
+    payload: { rating: number; review?: string }
+  ) {
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+      throw new AppError("Invalid order ID", 400);
+    }
+
+    const order = await Order.findOne({
+      _id: orderId,
+      buyerEmail: buyerEmail.toLowerCase(),
+    });
+    if (!order) {
+      throw new AppError("Order not found", 404);
+    }
+
+    if (order.status !== "delivered") {
+      throw new AppError("You can only rate and review a delivered order", 400);
+    }
+
+    const rating = Number(payload.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new AppError("Rating must be a whole number between 1 and 5", 400);
+    }
+
+    order.rating = rating;
+    order.review = (payload.review || "").trim().slice(0, 400);
+    order.reviewedAt = new Date();
+    await order.save();
+
+    // Recompute farm average rating across all reviewed orders for this operator and update their batches
+    const [farmAgg] = await Order.aggregate([
+      {
+        $match: {
+          operatorEmail: order.operatorEmail,
+          rating: { $gte: 1, $lte: 5 },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          avg: { $avg: "$rating" },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const ratingAvg = farmAgg ? Math.round(farmAgg.avg * 10) / 10 : rating;
+    const ratingCount = farmAgg ? farmAgg.count : 1;
+
+    await Batch.updateMany(
+      { operatorEmail: order.operatorEmail },
+      { $set: { ratingAvg, ratingCount } }
+    );
+
+    return order.toObject();
+  },
 };

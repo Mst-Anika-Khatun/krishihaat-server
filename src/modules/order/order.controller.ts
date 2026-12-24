@@ -46,4 +46,21 @@ export const orderController = {
       next(error);
     }
   },
+
+  async submitReview(req: Request, res: Response, next: NextFunction) {
+    try {
+      const order = await orderService.submitOrderReview(
+        req.user!.email,
+        String(req.params.id),
+        req.body
+      );
+      res.json({
+        success: true,
+        message: "Thank you for rating this harvest!",
+        order,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };

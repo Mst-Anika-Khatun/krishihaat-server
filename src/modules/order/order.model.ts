@@ -30,6 +30,9 @@ export interface IOrder extends Document {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   tranId: string;
+  rating?: number;
+  review?: string;
+  reviewedAt?: Date;
   createdAt: Date;
 }
 
@@ -62,6 +65,9 @@ const orderSchema = new Schema<IOrder>(
       default: "unpaid",
     },
     tranId: { type: String, required: true, unique: true },
+    rating: { type: Number, min: 1, max: 5 },
+    review: { type: String, trim: true, maxlength: 400 },
+    reviewedAt: { type: Date },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },
