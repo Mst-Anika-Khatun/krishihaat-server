@@ -60,7 +60,7 @@ async function createSeedAccount(
   );
 }
 
-async function seed() {
+export async function runSeed() {
   console.log("Starting KrishiHaat database seed...");
   const db = await connectDatabase();
   const auth = await initAuth(db);
@@ -582,17 +582,24 @@ async function seed() {
   }
 
   console.log("KrishiHaat seed complete!");
-  console.log("Test Accounts:");
-  console.log("  Admin:    admin@krishihaat.com / Admin123");
-  console.log("  Operator: operator1@krishihaat.com / Operator123 (Verified)");
-  console.log("  Operator: operator2@krishihaat.com / Operator123 (Verified)");
-  console.log("  Operator: pending.operator@krishihaat.com / Operator123 (Unverified)");
-  console.log("  Buyer:    buyer@krishihaat.com / Buyer123");
-  await mongoose.disconnect();
-  process.exit(0);
+  return {
+    seeded: true,
+    crops: await Crop.countDocuments(),
+    batches: await Batch.countDocuments(),
+    orders: await Order.countDocuments(),
+    payments: await Payment.countDocuments(),
+    users: await User.countDocuments(),
+  };
 }
 
-seed().catch((err) => {
-  console.error("Seed failed:", err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runSeed()
+    .then(async () => {
+      await mongoose.disconnect();
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error("Seed failed:", err);
+      process.exit(1);
+    });
+}

@@ -22,6 +22,7 @@ import {
   adminStatsRouter,
 } from "./modules/analytics/analytics.route";
 import { aiRouter } from "./modules/ai/ai.route";
+import { runSeed } from "./seed";
 
 const app: Express = express();
 
@@ -99,6 +100,20 @@ app.get("/", (_req, res) => {
 
 app.get("/api/health", (_req, res) => {
   res.json({ success: true, status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Protected one-time database seed endpoint for production initialization
+app.post("/api/seed", async (req, res, next) => {
+  try {
+    if (req.headers["x-seed-secret"] !== env.JWT_SECRET) {
+      res.status(403).json({ success: false, message: "Forbidden" });
+      return;
+    }
+    const summary = await runSeed();
+    res.json({ success: true, ...summary });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Feature-based modular routes
