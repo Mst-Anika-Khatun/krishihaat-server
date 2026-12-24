@@ -3,7 +3,8 @@
 **KrishiHaat** is a full-stack, role-based Farm-to-Home Harvest Pre-Order Platform for Bangladesh. This repository contains the modular Express.js + TypeScript backend API.
 
 ## Live API URL
-- Production Server: `https://krishihaat-server.vercel.app` *(update with your deployed URL)*
+- Production Server: https://krishihaat-server-plum.vercel.app
+- Live Client URL: https://client-mu-ten-97.vercel.app
 
 ## Admin & Test Credentials (after running `npm run seed`)
 | Role | Email | Password |
