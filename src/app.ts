@@ -1,10 +1,9 @@
 import express, { Express } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env";
 import { connectDatabase } from "./config/db";
-import { initAuth } from "./config/auth";
+import { initAuth, getBetterAuthNodeHelpers } from "./config/auth";
 import {
   globalErrorHandler,
   notFoundHandler,
@@ -49,14 +48,17 @@ app.use(
   })
 );
 
-let authHandler: ReturnType<typeof toNodeHandler> | null = null;
+let authHandler: ((req: unknown, res: unknown) => unknown) | null = null;
 let dbInitPromise: Promise<void> | null = null;
 
 async function ensureInitialized() {
   if (!dbInitPromise) {
     dbInitPromise = (async () => {
       const db = await connectDatabase();
-      const auth = initAuth(db);
+      const [auth, { toNodeHandler }] = await Promise.all([
+        initAuth(db),
+        getBetterAuthNodeHelpers(),
+      ]);
       authHandler = toNodeHandler(auth);
     })();
   }

@@ -1,6 +1,9 @@
+import dns from "dns";
 import mongoose from "mongoose";
+
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 import { connectDatabase } from "./config/db";
-import { initAuth } from "./config/auth";
+import { initAuth, BetterAuthLike } from "./config/auth";
 import { User } from "./modules/user/user.model";
 import { Crop } from "./modules/crop/crop.model";
 import { Batch } from "./modules/batch/batch.model";
@@ -14,7 +17,7 @@ function daysFromNow(days: number): Date {
 }
 
 async function createSeedAccount(
-  auth: ReturnType<typeof initAuth>,
+  auth: BetterAuthLike,
   account: {
     name: string;
     email: string;
@@ -60,7 +63,7 @@ async function createSeedAccount(
 async function seed() {
   console.log("Starting KrishiHaat database seed...");
   const db = await connectDatabase();
-  const auth = initAuth(db);
+  const auth = await initAuth(db);
 
   // 1. Seed Users (Admin, 2 Verified Operators, 1 Pending Operator, 2 Buyers)
   await createSeedAccount(auth, {

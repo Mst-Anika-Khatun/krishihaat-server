@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { fromNodeHeaders } from "better-auth/node";
-import { getAuth } from "../../config/auth";
+import { getAuth, getBetterAuthNodeHelpers } from "../../config/auth";
 import { signAuthToken } from "../../middlewares/auth.middleware";
 import { userService } from "./user.service";
 
@@ -8,6 +7,7 @@ export const userController = {
   async issueJwt(req: Request, res: Response, next: NextFunction) {
     try {
       const auth = getAuth();
+      const { fromNodeHeaders } = await getBetterAuthNodeHelpers();
       const session = await auth.api.getSession({
         headers: fromNodeHeaders(req.headers),
       });
